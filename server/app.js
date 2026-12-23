@@ -21,6 +21,7 @@ const graphAPIRoutes = require('./routes/graphAPIRoutes');
 const {
   startTeamsSubscriptionCron,
 } = require("./Jobs/teamsSubscriptionCron");
+const interactionLogger = require("./Middleware/interactionLogger");
 
 require('dotenv').config();
 
@@ -49,6 +50,9 @@ app.use(session({
 }));
 app.use(passport.initialize());
 app.use(passport.session());
+
+//JA interaction logger middleware
+app.use(interactionLogger); 
 
 app.use('/', authRoutes);
 app.use('/api/user', userRoutes);
