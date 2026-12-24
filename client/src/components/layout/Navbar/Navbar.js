@@ -82,11 +82,30 @@ const Header = () => {
     }
   }, [isLoggedIn]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user_id");
-    setIsLoggedIn(false);
-    navigate("/");
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+
+    try {
+      if (token) {
+        await axios.post(
+          `${process.env.REACT_APP_API_URL}/logout`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+      }
+    } catch (error) {
+      console.error("Logout interaction logging failed:", error);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user_id");
+
+      setIsLoggedIn(false);
+      navigate("/");
+    }
   };
 
   return (
@@ -254,47 +273,47 @@ const Header = () => {
                   </ul>
                 </li>
 
-               <li>
-  <NavLink
-    to="/notification"
-    title="Notifications"
-    aria-label="Notifications"
-    className={({ isActive }) =>
-      `nav-item-link notification-nav-link ${isActive ? "active" : ""}`
-    }
-  >
-    <span className="notification-icon-wrapper desktop-notification">
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-        <path d="M10 21h4" />
-      </svg>
+                <li>
+                  <NavLink
+                    to="/notification"
+                    title="Notifications"
+                    aria-label="Notifications"
+                    className={({ isActive }) =>
+                      `nav-item-link notification-nav-link ${isActive ? "active" : ""}`
+                    }
+                  >
+                    <span className="notification-icon-wrapper desktop-notification">
+                      <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                        <path d="M10 21h4" />
+                      </svg>
 
-      {notAcceptedMembersCount > 0 && (
-        <span className="notification-badge">
-          {notAcceptedMembersCount}
-        </span>
-      )}
-    </span>
+                      {notAcceptedMembersCount > 0 && (
+                        <span className="notification-badge">
+                          {notAcceptedMembersCount}
+                        </span>
+                      )}
+                    </span>
 
-    <span className="mobile-notification">
-      Notifications
-      {notAcceptedMembersCount > 0 && (
-        <span className="notification-badge mobile-notification-badge">
-          {notAcceptedMembersCount}
-        </span>
-      )}
-    </span>
-  </NavLink>
-</li>
+                    <span className="mobile-notification">
+                      Notifications
+                      {notAcceptedMembersCount > 0 && (
+                        <span className="notification-badge mobile-notification-badge">
+                          {notAcceptedMembersCount}
+                        </span>
+                      )}
+                    </span>
+                  </NavLink>
+                </li>
               </>
             ) : (
               <li>

@@ -17,6 +17,9 @@ const ROUTE_FEATURE_MAP = {
     "POST /register": "User Registered",
     "POST /login": "Logged In",
     "POST /verify-otp": "User Email Verified",
+    "GET /auth/google/callback": "Logged In",
+    "GET /api/v1/auth/microsoft/callback": "Logged In",
+    "POST /logout": "Logged Out",
 
     // Comments
     "POST /comments": "Comment Posted",
@@ -128,6 +131,8 @@ function getFeature(req) {
 const interactionLogger = (req, res, next) => {
     const originalJson = res.json.bind(res);
 
+    console.log(`Interaction Logger Middleware: ${req.method} ${req.originalUrl}`);
+
     res.json = (body) => {
         if (res.statusCode >= 200 && res.statusCode < 300) {
             const feature = getFeature(req);
@@ -181,4 +186,37 @@ const interactionLogger = (req, res, next) => {
     next();
 };
 
-module.exports = interactionLogger;
+async function logAuthInteraction(userEmail, feature) {
+    if (!userEmail) return;
+
+    let conn;
+
+    try {
+        conn = await getConnection();
+
+        const rows = await conn.query(
+            `SELECT displayName, username
+             FROM techcoach_lite.techcoach_users
+             WHERE email = ?
+             LIMIT 1`,
+            [userEmail]
+        );
+
+        if (!rows.length) return;
+
+        const dbUser = rows[0];
+
+        await logInteraction({
+            userEmail,
+            username: dbUser.displayName || dbUser.username || userEmail,
+            feature
+        });
+
+    } catch (error) {
+        console.error("Authentication interaction logging failed:", error);
+    } finally {
+        if (conn) conn.release();
+    }
+}
+
+module.exports = { interactionLogger, logAuthInteraction };

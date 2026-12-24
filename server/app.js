@@ -21,7 +21,7 @@ const graphAPIRoutes = require('./routes/graphAPIRoutes');
 const {
   startTeamsSubscriptionCron,
 } = require("./Jobs/teamsSubscriptionCron");
-const interactionLogger = require("./Middleware/interactionLogger");
+const {interactionLogger} = require("./Middleware/interactionLogger");
 
 require('dotenv').config();
 
